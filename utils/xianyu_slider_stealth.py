@@ -1879,6 +1879,22 @@ class XianyuSliderStealth:
             pass
         return False
 
+    def _handle_keep_login_prompt(self, page) -> bool:
+        """Click the '保持登录' or '不保持' button if the dialog is visible."""
+        if not page:
+            return False
+        click_order = ['text=保持登录', 'text=不保持']
+        for selector in click_order:
+            try:
+                element = page.query_selector(selector)
+                if element and element.is_visible():
+                    element.click()
+                    logger.info(f"【{self.pure_user_id}】已点击登录保持提示按钮: {selector}")
+                    return True
+            except Exception:
+                continue
+        return False
+
     def _page_has_login_form(self, page) -> bool:
         if not page:
             return False
@@ -2102,6 +2118,7 @@ class XianyuSliderStealth:
 
         while waited_time < max_wait_time:
             monitor_page = self._select_monitor_page(context, monitor_page)
+            self._handle_keep_login_prompt(monitor_page)
             self._attempt_solve_slider_on_page(monitor_page)
 
             login_success, success_page, _ = self._probe_context_login_success(context, monitor_page)
